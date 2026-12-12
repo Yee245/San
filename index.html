@@ -39,8 +39,9 @@
   }
 
   #game-container {
-    width: min(100vw, 450px);
-    height: min(100dvh, 880px);
+    width: min(100vw, calc(100dvh * 9 / 16), 450px);
+    height: min(100dvh, calc(100vw * 16 / 9), 880px);
+    aspect-ratio: 9 / 16;
     background-color: var(--bg-paper);
     border: 4px solid var(--ink-black);
     border-radius: 24px 14px 26px 16px / 16px 26px 14px 24px;
@@ -85,24 +86,91 @@
 
   body.pseudo-fullscreen #game-container,
   #game-container:fullscreen {
-    width: 100vw;
-    max-width: 580px;
     height: 100dvh;
     max-height: 100dvh;
+    width: min(100vw, calc(100dvh * 9 / 16));
+    max-width: 540px;
+    aspect-ratio: 9 / 16;
     border-radius: 0;
     box-shadow: none;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 480px) and (orientation: portrait) {
     #game-container {
       width: 100vw;
       height: 100dvh;
       max-height: 100dvh;
+      aspect-ratio: auto;
       border-radius: 0;
       border-width: 3px;
       box-shadow: none;
     }
   }
+
+  /* 強制直向畫面提示遮罩（手機橫向時顯示） */
+  #portrait-lock-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #fdfbf7;
+    background-image:
+      linear-gradient(90deg, transparent 26px, rgba(255, 110, 110, 0.26) 26px, rgba(255, 110, 110, 0.26) 28px, transparent 28px),
+      linear-gradient(#e6e2d8 1px, transparent 1px);
+    background-size: 100% 100%, 100% 24px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #111;
+  }
+  #portrait-lock-overlay .rot-icon {
+    font-size: 56px;
+    margin-bottom: 10px;
+    animation: rot-phone 1.6s infinite ease-in-out;
+  }
+  @keyframes rot-phone {
+    0%, 20% { transform: rotate(-90deg); }
+    55%, 80% { transform: rotate(0deg); }
+    100% { transform: rotate(-90deg); }
+  }
+  #portrait-lock-overlay .rot-box {
+    border: 4px solid #111;
+    border-radius: 18px 10px 20px 12px;
+    background: #fff8b8;
+    box-shadow: 5px 5px 0 #111;
+    padding: 16px 22px;
+    max-width: 320px;
+  }
+  #portrait-lock-overlay h2 { margin: 0 0 6px; font-size: 20px; }
+  #portrait-lock-overlay p { margin: 0; font-size: 13px; font-weight: 700; color: #333; }
+
+  @media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-height: 500px) {
+    #portrait-lock-overlay { display: flex; }
+  }
+
+  /* 負面與副作用道具卡片樣式 */
+  .item-card.item-bad {
+    background: #fff0f3;
+    border-color: #c92a2a;
+  }
+  .item-card.item-risky {
+    background: #fff9e6;
+    border-color: #d97706;
+  }
+  .item-badge {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 6px;
+    border: 1.5px solid #111;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .badge-bad { background: #ff4d4f; color: #fff; }
+  .badge-risky { background: #ffd43b; color: #111; }
 
   /* 關燈模式 */
   #game-container.lights-off {
@@ -915,6 +983,13 @@
 </style>
 </head>
 <body>
+<div id="portrait-lock-overlay" aria-live="polite">
+  <div class="rot-box">
+    <div class="rot-icon">📱</div>
+    <h2>請轉回直向畫面</h2>
+    <p>本遊戲僅支援直向單手遊玩，請將手機豎直以繼續照顧鼠鼠！</p>
+  </div>
+</div>
 
 <div id="game-container" class="paper-lined">
   <div id="horror-vignette"></div>
@@ -1102,7 +1177,7 @@
   <!-- ==================== 4. 🎮 玩具箱（4款無限時長小遊戲） ==================== -->
   <div id="games-modal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-header">
-      <div id="games-modal-title" class="modal-title">🎮 無限挑戰玩具箱</div>
+      <div id="games-modal-title" class="modal-title">🎮 玩具箱</div>
       <div class="modal-actions">
         <button id="btn-mg-back" class="mini-btn btn-white" type="button" style="display:none;">⬅結束</button>
         <button id="btn-close-games" class="mini-btn" type="button">✖關閉</button>
@@ -1112,38 +1187,87 @@
       <div class="card-list">
         <div class="item-card">
           <div class="item-info">
-            <div class="item-name">🍭 1. 接住天降棒棒糖（無限耐力）</div>
+            <div class="item-name">🍭 1. 接住天降棒棒糖</div>
             <div class="item-desc">越來越快！接棒棒糖回時間條＋賺幣，撞到鬧鐘與苦瓜會大扣時間。</div>
           </div>
           <button class="buy-btn" type="button" data-mg="catch">開玩</button>
         </div>
         <div class="item-card">
           <div class="item-info">
-            <div class="item-name">🔨 2. 瘋狂鎮壓打地鼠（無限耐力）</div>
+            <div class="item-name">🔨 2. 瘋狂鎮壓打地鼠</div>
             <div class="item-desc">越冒越快！狂敲恐怖人臉與紅溫頭回時間條，誤傷呆滯鼠會扣時間。</div>
           </div>
           <button class="buy-btn" type="button" data-mg="whack">開玩</button>
         </div>
         <div class="item-card">
           <div class="item-info">
-            <div class="item-name">😎 3. 帥哥表情模仿秀（無限節奏）</div>
+            <div class="item-name">😎 3. 帥哥表情模仿秀</div>
             <div class="item-desc">指標越跑越快、黃區越來越窄！精準同步回時間條暴賺打賞。</div>
           </div>
           <button class="buy-btn" type="button" data-mg="rhythm">開玩</button>
         </div>
         <div class="item-card">
           <div class="item-info">
-            <div class="item-name">🐑 4. 深夜數羊防崩潰（無限催眠）</div>
+            <div class="item-name">🐑 4. 深夜數羊防崩潰</div>
             <div class="item-desc">綿羊越跳越快！點擊每隻綿羊回時間條，漏掉任何一隻會大扣時間。</div>
           </div>
           <button class="buy-btn" type="button" data-mg="sheep">開玩</button>
         </div>
         <div class="item-card">
           <div class="item-info">
-            <div class="item-name">☁️ 5. 空中體感自由落體（無限耐力）</div>
+            <div class="item-name">☁️ 5. 空中體感自由落體</div>
             <div class="item-desc">左右傾斜手機（或滑動/方向鍵）閃開雲朵、吃瓜子幣回時間條！</div>
           </div>
           <button class="buy-btn" type="button" data-mg="freefall">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">🪜 6. 鼠鼠極限跳格子</div>
+            <div class="item-desc">左右拖曳踩著塗鴉踏板一路往上跳，吃棒棒糖回時間條，別踩到鬧鐘刺！</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="jump">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">🧱 7. 倉鼠彈珠敲磚塊</div>
+            <div class="item-desc">拖曳底部木板接住翻滾鼠球，敲碎焦慮磚塊回時間條賺瓜子幣！</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="brick">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">🏃 8. 逃離早八鬧鐘跑酷</div>
+            <div class="item-desc">點擊畫面跳躍與二段跳！閃過滾動鬧鐘與作業山，狂吃咖啡回時間條。</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="runner">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">⚡ 9. 急診電擊心電圖</div>
+            <div class="item-desc">趁心電圖波形衝進紅心區瞬間點擊電擊續命！失手會大幅扣時間。</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="ecg">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">🍉 10. 暴走切糖果忍者</div>
+            <div class="item-desc">手指滑過螢幕劈開飛天甜食賺連擊，千萬別切到紅色鬧鐘炸彈！</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="slice">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">🎯 11. 瓜子大砲打幽靈</div>
+            <div class="item-desc">左右移動大砲自動狂射瓜子，擊落逼近的深夜恐怖人臉回時間條！</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="shooter">開玩</button>
+        </div>
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">🧠 12. 精神分裂記憶翻牌</div>
+            <div class="item-desc">翻開成對的崩壞鼠鼠表情卡片！清盤自動升級更多牌，配對回時間條。</div>
+          </div>
+          <button class="buy-btn" type="button" data-mg="memory">開玩</button>
         </div>
       </div>
     </div>
@@ -1322,15 +1446,47 @@ const spriteImgCache = SPRITE_URLS.map(u => { const im = new Image(); im.src = u
 
 // ================= 2. 消耗品資料庫（食物＆藥物，需在雜貨店購買並存入背包） =================
 const CONSUMABLES = [
-  // 食物類
-  { id: "lollipop",       cat: "food", lv: 1, icon: "🍭", name: "彩虹棒棒糖",     cost: 15, san: 10, sugar: 26, dark: 0,   exp: 4,  desc: "糖分+26、SAN+10，基本必備甜食。" },
-  { id: "coffee",         cat: "food", lv: 1, icon: "☕", name: "早八冰美式",     cost: 22, san: 18, sugar: -4, dark: -10, exp: 12, desc: "SAN+18、陰暗-10，專治早八排程融化。" },
-  { id: "super_lollipop", cat: "food", lv: 2, icon: "🌈", name: "高級彩虹棒棒糖", cost: 35, san: 22, sugar: 38, dark: -5,  exp: 6,  desc: "糖分+38、SAN+22，瞬間進入陶醉舔糖模式。" },
-  { id: "syrup",          cat: "food", lv: 3, icon: "🍯", name: "無限續杯糖漿",   cost: 55, san: 30, sugar: 50, dark: -10, exp: 16, desc: "糖分+50、SAN+30，直接觸發純真齙牙傻笑！" },
-  // 藥物類
-  { id: "sedative",       cat: "med",  lv: 1, icon: "💊", name: "基礎鎮定劑",     cost: 18, san: 26, sugar: -10, dark: -32, exp: 9,  desc: "SAN+26、陰暗-32，壓制深夜恐怖人臉必備。" },
-  { id: "calm_pack",      cat: "med",  lv: 2, icon: "💉", name: "鎮定劑大禮包",   cost: 42, san: 46, sugar: -12, dark: -48, exp: 9,  desc: "SAN+46、陰暗-48，瞬間拉回理智線。" },
-  { id: "cosmic_pill",    cat: "med",  lv: 3, icon: "🧪", name: "宇宙抗壓丸",     cost: 60, san: 68, sugar: 0,   dark: -68, exp: 0,  desc: "SAN+68、陰暗-68，副作用是詭異大嘴笑。" }
+  // ==================== 食物類（18款） ====================
+  { id: "lollipop",         cat: "food", lv: 1, icon: "🍭", name: "彩虹棒棒糖",       cost: 15, san: 10,  sugar: 26,  dark: 0,   exp: 4,  desc: "糖分+26、SAN+10，基本必備甜食。" },
+  { id: "sunflower_seeds",  cat: "food", lv: 1, icon: "🌻", name: "阿嬤塞的瓜子山",   cost: 12, san: 14,  sugar: 6,   dark: -6,  exp: 37, desc: "SAN+14、糖分+6、陰暗-6，頰囊直接塞爆。" },
+  { id: "coffee",           cat: "food", lv: 1, icon: "☕", name: "早八冰美式",       cost: 22, san: 18,  sugar: -4,  dark: -10, exp: 34, desc: "SAN+18、陰暗-10，苦到皺眉但專治早八融化。" },
+  { id: "boba_tea",         cat: "food", lv: 1, icon: "🧋", name: "全糖爆珍珠奶茶",   cost: 26, san: 16,  sugar: 34,  dark: -4,  exp: 20, desc: "糖分+34、SAN+16，喝完開心吐小舌。" },
+  { id: "stinky_tofu",      cat: "food", lv: 1, icon: "🧆", name: "夜市脆皮臭豆腐",   cost: 20, san: 15,  sugar: -6,  dark: 6,   exp: 12, desc: "SAN+15、陰暗+6，越臭越上頭的老頭味。" },
+  { id: "midnight_chicken", cat: "food", lv: 1, icon: "🍗", name: "凌晨鹹酥雞加蒜頭", cost: 28, san: 24,  sugar: 12,  dark: 8,   exp: 39, desc: "SAN+24、糖分+12、陰暗+8，罪惡感拉滿但超爽。" },
+  { id: "spicy_noodles",    cat: "food", lv: 1, icon: "🌶️", name: "地獄三倍辣泡麵",   cost: 24, san: -8,  sugar: 8,   dark: 12,  exp: 11, risky: true, desc: "SAN-8、陰暗+12，辣到當場頭頂冒煙紅溫！" },
+  { id: "moldy_cheese",     cat: "food", lv: 1, icon: "🧀", name: "發霉神秘起司塊",   cost: 10, san: -14, sugar: -8,  dark: 16,  exp: 34, bad: true,   desc: "SAN-14、糖分-8、陰暗+16，長滿綠毛的過期起司。" },
+
+  { id: "super_lollipop",   cat: "food", lv: 2, icon: "🌈", name: "高級彩虹棒棒糖",   cost: 35, san: 22,  sugar: 38,  dark: -5,  exp: 6,  desc: "糖分+38、SAN+22，瞬間進入陶醉舔糖模式。" },
+  { id: "matcha_mochi",     cat: "food", lv: 2, icon: "🍡", name: "特濃宇治抹茶大福", cost: 32, san: 26,  sugar: 18,  dark: -16, exp: 19, desc: "SAN+26、糖分+18、陰暗-16，吃出慈祥憨笑。" },
+  { id: "donut_tower",      cat: "food", lv: 2, icon: "🍩", name: "糖霜爆漿甜甜圈塔", cost: 40, san: 28,  sugar: 42,  dark: -8,  exp: 17, desc: "SAN+28、糖分+42，甜到比愛心告白。" },
+  { id: "energy_bomb",      cat: "food", lv: 2, icon: "⚡", name: "三倍能量飲料特調", cost: 36, san: -6,  sugar: 48,  dark: 18,  exp: 13, risky: true, desc: "糖分+48、陰暗+18、SAN-6，瞬間多巴胺極限亢奮！" },
+  { id: "dark_bento",       cat: "food", lv: 2, icon: "🍱", name: "紫黑發光黑暗便當", cost: 14, san: -26, sugar: -16, dark: 26,  exp: 8,  bad: true,   desc: "SAN-26、糖分-16、陰暗+26，一口直接靈魂出竅。" },
+
+  { id: "syrup",            cat: "food", lv: 3, icon: "🍯", name: "無限續杯糖漿",     cost: 55, san: 30,  sugar: 50,  dark: -10, exp: 16, desc: "糖分+50、SAN+30，直接觸發純真齙牙傻笑！" },
+  { id: "wagyu_don",        cat: "food", lv: 3, icon: "🥩", name: "頂級和牛金箔蓋飯", cost: 68, san: 48,  sugar: 22,  dark: -25, exp: 30, desc: "SAN+48、糖分+22、陰暗-25，感動到手捧鮮花。" },
+  { id: "golden_carrot",    cat: "food", lv: 3, icon: "🥕", name: "傳說黃金胡蘿蔔",   cost: 75, san: 55,  sugar: 15,  dark: -35, exp: 38, desc: "SAN+55、陰暗-35，突破極限掙脫鎖鏈！" },
+  { id: "espresso_iv",      cat: "food", lv: 3, icon: "🧋", name: "濃縮咖啡因吊點滴", cost: 48, san: 34,  sugar: -24, dark: 16,  exp: 3,  risky: true, desc: "SAN+34、糖分-24、陰暗+16，清醒到看見早八排程表。" },
+  { id: "surstromming",     cat: "food", lv: 3, icon: "🥫", name: "瑞典鹽醃鯡魚罐頭", cost: 22, san: -38, sugar: -22, dark: 36,  exp: 18, bad: true,   desc: "SAN-38、糖分-22、陰暗+36，一開罐生化危機直接爆哭！" },
+
+  // ==================== 藥物類（16款，含大量負面/黑心藥品） ====================
+  { id: "sedative",         cat: "med",  lv: 1, icon: "💊", name: "基礎鎮定劑",       cost: 18, san: 26,  sugar: -10, dark: -32, exp: 9,  desc: "SAN+26、陰暗-32，壓制深夜恐怖人臉必備。" },
+  { id: "mint_balm",        cat: "med",  lv: 1, icon: "🌿", name: "清涼薄荷醒腦膏",   cost: 14, san: 16,  sugar: -4,  dark: -18, exp: 19, desc: "SAN+16、陰暗-18，溫和提神無負擔。" },
+  { id: "oxygen_can",       cat: "med",  lv: 1, icon: "🫁", name: "便攜純氧吸吸瓶",   cost: 24, san: 32,  sugar: 0,   dark: -18, exp: 27, desc: "SAN+32、陰暗-18，吸一口氧氣罩緊急續命。" },
+  { id: "bitter_herb",      cat: "med",  lv: 1, icon: "🍵", name: "祖傳超苦中藥湯",   cost: 16, san: 22,  sugar: -24, dark: -24, exp: 34, risky: true, desc: "SAN+22、陰暗-24、糖分-24，良藥苦口但糖分狂掉。" },
+  { id: "expired_laxative", cat: "med",  lv: 1, icon: "🚽", name: "過期三年強力瀉藥", cost: 10, san: -22, sugar: -26, dark: 18,  exp: 32, bad: true,   desc: "SAN-22、糖分-26、陰暗+18，肚子翻江倒海變小丑。" },
+  { id: "anxiety_capsule",  cat: "med",  lv: 1, icon: "😰", name: "濃縮焦慮膠囊",     cost: 12, san: -30, sugar: -8,  dark: 28,  exp: 28, bad: true,   desc: "SAN-30、陰暗+28，強迫回想三年前說錯的話。" },
+  { id: "clown_pill",       cat: "med",  lv: 1, icon: "🤡", name: "小丑覺醒糖衣錠",   cost: 15, san: -16, sugar: 12,  dark: 22,  exp: 32, bad: true,   desc: "SAN-16、糖分+12、陰暗+22，吃完覺得小丑竟是自己。" },
+
+  { id: "calm_pack",        cat: "med",  lv: 2, icon: "💉", name: "鎮定劑大禮包",     cost: 42, san: 46,  sugar: -12, dark: -48, exp: 9,  desc: "SAN+46、陰暗-48，瞬間拉回理智線。" },
+  { id: "beauty_serum",     cat: "med",  lv: 2, icon: "💄", name: "迷之自信醫美針",   cost: 38, san: 24,  sugar: 5,   dark: -12, exp: 14, risky: true, desc: "SAN+24、陰暗-12，副作用是當場覺醒濃眉帥哥臉！" },
+  { id: "sugar_blocker",    cat: "med",  lv: 2, icon: "🚫", name: "強制斷糖戒斷丸",   cost: 20, san: -18, sugar: -65, dark: 16,  exp: 7,  bad: true,   desc: "糖分-65、SAN-18、陰暗+16，直接進入賢者萎縮模式。" },
+  { id: "shock_patch",      cat: "med",  lv: 2, icon: "⚡", name: "不明來路電擊貼片", cost: 18, san: -34, sugar: 22,  dark: 26,  exp: 8,  bad: true,   desc: "SAN-34、糖分+22、陰暗+26，電到靈魂直接出竅尖叫！" },
+  { id: "nightmare_powder", cat: "med",  lv: 2, icon: "👻", name: "深夜惡夢催眠粉",   cost: 22, san: -28, sugar: -10, dark: 46,  exp: 5,  bad: true,   desc: "陰暗+46、SAN-28，極易召喚深夜恐怖人臉！" },
+
+  { id: "cosmic_pill",      cat: "med",  lv: 3, icon: "🧪", name: "宇宙抗壓丸",       cost: 60, san: 68,  sugar: 0,   dark: -68, exp: 0,  desc: "SAN+68、陰暗-68，副作用是詭異大嘴笑。" },
+  { id: "reset_gum",        cat: "med",  lv: 3, icon: "🧠", name: "記憶重置口香糖",   cost: 72, san: 85,  sugar: -15, dark: -85, exp: 9,  desc: "SAN+85、陰暗-85，一鍵洗白所有精神陰影。" },
+  { id: "hallucino_shroom", cat: "med",  lv: 3, icon: "🍄", name: "致幻毒蘑菇膠囊",   cost: 26, san: -42, sugar: 46,  dark: 38,  exp: 13, bad: true,   desc: "SAN-42、糖分+46、陰暗+38，眼冒彩虹徹底癲狂！" },
+  { id: "curse_syringe",    cat: "med",  lv: 3, icon: "🩸", name: "禁忌深淵黑血針",   cost: 30, san: -55, sugar: -30, dark: 65,  exp: 15, bad: true,   desc: "SAN-55、糖分-30、陰暗+65，理智歸零級黑心禁藥！" }
 ];
 
 // 鼠鼠自主敗家奇葩池（除了正規商品外也可能亂買奇葩物）
@@ -1540,7 +1696,7 @@ function executeAutonomousShopping() {
 
     // 鼠鼠有時買正規食物/藥物存進背包，有時亂買奇葩物直接用掉
     const quirkyPool = PET_QUIRKY_BUYS.filter(i => i.cost <= state.coins);
-    const regPool = CONSUMABLES.filter(i => i.lv <= state.shopLv && i.cost <= state.coins);
+    const regPool = CONSUMABLES.filter(i => i.lv <= state.shopLv && i.cost <= state.coins && (!i.bad || Math.random() < 0.12));
 
     if (Math.random() < 0.5 && quirkyPool.length > 0) {
       const p = quirkyPool[Math.floor(Math.random() * quirkyPool.length)];
@@ -1682,30 +1838,44 @@ function useConsumable(itemId) {
   state.sugar = Math.max(0, Math.min(100, state.sugar + item.sugar));
   state.dark = Math.max(0, Math.min(100, state.dark + item.dark));
   if (item.sugar > 15) state.lastSugarHigh = true;
-  if (item.cat === 'med') state.horrorCountdown = 0;
+  if (item.cat === 'med' && !item.bad) state.horrorCountdown = 0;
 
   let exp = item.exp;
   const nowTs = Date.now();
-  if (item.cat === 'med' && (state.san - sanGain) < 25) {
-    exp = 27;
-  } else if (item.cat === 'food') {
-    if (nowTs - lastFeedTs < 8000) feedStreak++;
-    else feedStreak = 1;
-    lastFeedTs = nowTs;
-    if (feedStreak >= 2) { exp = 37; feedStreak = 0; }
-    else if (item.id === 'coffee' && Math.random() < 0.65) exp = 34;
-    else if (item.id === 'lollipop' && state.sugar > 65) exp = 6;
-    else if (state.sugar >= 40 && state.sugar <= 70 && Math.random() < 0.45) exp = 20;
+  if (!item.bad && !item.risky) {
+    if (item.cat === 'med' && (state.san - sanGain) < 25) {
+      exp = 27;
+    } else if (item.cat === 'food') {
+      if (nowTs - lastFeedTs < 8000) feedStreak++;
+      else feedStreak = 1;
+      lastFeedTs = nowTs;
+      if (feedStreak >= 2 && item.id === 'lollipop') { exp = 37; feedStreak = 0; }
+      else if (item.id === 'lollipop' && state.sugar > 65) exp = 6;
+    }
   }
   setExpression(exp, 5);
-  playBeep(item.cat === 'food' ? 560 : 260, item.cat === 'food' ? 'sine' : 'square', 0.12);
-  showFloatText(`${item.icon} 使用${item.name}！`, item.cat === 'food' ? '#e6399b' : '#0099cc');
+  if (item.bad) {
+    playBeep(115, 'sawtooth', 0.22, 0.11);
+    setTimeout(() => playBeep(88, 'square', 0.18, 0.09), 110);
+    const box = document.getElementById('hamster-body-box');
+    if (box) { box.style.transform = 'scale(1.12) rotate(-6deg)'; setTimeout(() => { box.style.transform = ''; }, 240); }
+    showFloatText(`☠️ ${item.icon} ${item.name}副作用發作！`, '#ff2a2a');
+    addDiary(`被餵了「${item.name}」，精神狀態劇烈動盪！`);
+  } else if (item.risky) {
+    playBeep(360, 'sawtooth', 0.14, 0.08);
+    showFloatText(`⚡ ${item.icon} ${item.name}發威！`, '#d97706');
+  } else {
+    playBeep(item.cat === 'food' ? 560 : 260, item.cat === 'food' ? 'sine' : 'square', 0.12);
+    showFloatText(`${item.icon} 使用${item.name}！`, item.cat === 'food' ? '#e6399b' : '#0099cc');
+  }
   saveGame();
   render();
 }
 
 function quickUseCategory(cat) {
-  const owned = CONSUMABLES.filter(c => c.cat === cat && (state.inventory[c.id] || 0) > 0);
+  const allOwned = CONSUMABLES.filter(c => c.cat === cat && (state.inventory[c.id] || 0) > 0);
+  const safeOwned = allOwned.filter(c => !c.bad);
+  const owned = safeOwned.length > 0 ? safeOwned : allOwned;
   if (owned.length === 0) {
     setExpression(22, 4);
     render();
@@ -1730,10 +1900,11 @@ function openBagModal(tab = currentBagTab) {
     if (qty <= 0) return;
     hasAny = true;
     const card = document.createElement('div');
-    card.className = 'item-card';
+    card.className = 'item-card' + (it.bad ? ' item-bad' : (it.risky ? ' item-risky' : ''));
+    const badge = it.bad ? '<span class="item-badge badge-bad">☠️負面</span>' : (it.risky ? '<span class="item-badge badge-risky">⚡副作用</span>' : '');
     card.innerHTML = `
       <div class="item-info">
-        <div class="item-name">${it.icon} ${it.name} <span style="color:#d9480f;">x${qty}</span></div>
+        <div class="item-name">${it.icon} ${it.name}${badge} <span style="color:#d9480f;">x${qty}</span></div>
         <div class="item-desc">${it.desc}</div>
       </div>
       <button class="buy-btn owned" type="button">使用</button>
@@ -1765,10 +1936,11 @@ function openGroceryModal(tab = currentGrocTab) {
     const unlocked = state.shopLv >= it.lv;
     const ownedQty = state.inventory[it.id] || 0;
     const card = document.createElement('div');
-    card.className = 'item-card';
+    card.className = 'item-card' + (unlocked && it.bad ? ' item-bad' : (unlocked && it.risky ? ' item-risky' : ''));
+    const badge = it.bad ? '<span class="item-badge badge-bad">☠️負面</span>' : (it.risky ? '<span class="item-badge badge-risky">⚡副作用</span>' : '');
     card.innerHTML = `
       <div class="item-info">
-        <div class="item-name">${it.icon} ${it.name} <span style="font-size:10.5px;color:#555;">(背包:${ownedQty})</span></div>
+        <div class="item-name">${it.icon} ${it.name}${badge} <span style="font-size:10.5px;color:#555;">(背包:${ownedQty})</span></div>
         <div class="item-desc">${unlocked ? it.desc : `🔒 需在型錄將雜貨店升級至 Lv.${it.lv} 解鎖`}</div>
       </div>
       <button class="buy-btn" type="button" ${!unlocked || state.coins < it.cost ? 'disabled' : ''}>${unlocked ? '🌻 ' + it.cost : '未解鎖'}</button>
@@ -1927,6 +2099,7 @@ function stopMiniGame() {
   mgRaf = null; mgTimer = null; activeMG = null;
   mgCanvas.onpointermove = null;
   mgCanvas.onpointerdown = null;
+  mgCanvas.onpointerup = null;
   if (mgOrientHandler) { window.removeEventListener('deviceorientation', mgOrientHandler); mgOrientHandler = null; }
   if (mgKeyDownHandler) { window.removeEventListener('keydown', mgKeyDownHandler); mgKeyDownHandler = null; }
   if (mgKeyUpHandler) { window.removeEventListener('keyup', mgKeyUpHandler); mgKeyUpHandler = null; }
@@ -1940,7 +2113,7 @@ function showGamesMenu() {
   gamesMenu.style.display = 'block';
   mgPlayArea.style.display = 'none';
   document.getElementById('btn-mg-back').style.display = 'none';
-  document.getElementById('games-modal-title').textContent = '🎮 無限挑戰玩具箱';
+  document.getElementById('games-modal-title').textContent = '🎮 玩具箱';
 }
 
 function updateMGHud() {
@@ -2028,6 +2201,13 @@ function startMiniGame(type) {
   else if (type === 'rhythm') runRhythmEndless();
   else if (type === 'sheep') runSheepEndless();
   else if (type === 'freefall') runFreefallEndless();
+  else if (type === 'jump') runJumpEndless();
+  else if (type === 'brick') runBrickEndless();
+  else if (type === 'runner') runRunnerEndless();
+  else if (type === 'ecg') runEcgEndless();
+  else if (type === 'slice') runSliceEndless();
+  else if (type === 'shooter') runShooterEndless();
+  else if (type === 'memory') runMemoryEndless();
 }
 
 // 1. 無限接棒棒糖
@@ -2462,6 +2642,721 @@ function runFreefallEndless() {
   mgRaf = requestAnimationFrame(loop);
 }
 
+// 6. 鼠鼠極限跳格子
+function runJumpEndless() {
+  document.getElementById('games-modal-title').textContent = '🪜 鼠鼠極限跳格子';
+  mgMeta = { title: '鼠鼠極限跳格子', san: 14, sugar: 8, dark: -12, exp: 38 };
+  const W = mgCanvas.width, H = mgCanvas.height;
+  let px = W / 2, py = H - 70, vx = 0, vy = -440;
+  let targetX = null;
+  const plats = [];
+  const candies = [];
+
+  for (let i = 0; i < 9; i++) {
+    plats.push({
+      x: i === 0 ? W / 2 - 42 : 16 + Math.random() * (W - 102),
+      y: H - 24 - i * 48,
+      w: i === 0 ? 84 : 68,
+      kind: i === 0 ? 'norm' : (Math.random() < 0.16 ? 'spring' : 'norm'),
+      dx: 0
+    });
+  }
+
+  const setPtr = (cx) => {
+    const r = mgCanvas.getBoundingClientRect();
+    targetX = (cx - r.left) * (W / r.width);
+  };
+  mgCanvas.onpointerdown = e => setPtr(e.clientX);
+  mgCanvas.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') setPtr(e.clientX); };
+  mgCanvas.onpointerup = () => { targetX = null; };
+  mgKeyDownHandler = e => { if (e.key === 'ArrowLeft' || e.key === 'a') mgKeys.left = true; if (e.key === 'ArrowRight' || e.key === 'd') mgKeys.right = true; };
+  mgKeyUpHandler = e => { if (e.key === 'ArrowLeft' || e.key === 'a') mgKeys.left = false; if (e.key === 'ArrowRight' || e.key === 'd') mgKeys.right = false; };
+  window.addEventListener('keydown', mgKeyDownHandler);
+  window.addEventListener('keyup', mgKeyUpHandler);
+
+  const loop = (now) => {
+    if (activeMG !== 'jump') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+
+    const eff = mgElapsed * DIFF_SCALE;
+    if (mgKeys.left || mgKeys.right) vx = (mgKeys.right ? 290 : 0) - (mgKeys.left ? 290 : 0);
+    else if (targetX !== null) vx = (targetX - px) * 9;
+    else vx *= 0.85;
+
+    px += vx * dt;
+    if (px < -18) px = W + 18;
+    if (px > W + 18) px = -18;
+
+    vy += 980 * dt;
+    py += vy * dt;
+
+    // 平台移動與碰撞
+    plats.forEach(p => {
+      if (p.dx) {
+        p.x += p.dx * dt;
+        if (p.x < 8 || p.x + p.w > W - 8) p.dx *= -1;
+      }
+      if (vy > 0 && px + 18 > p.x && px - 18 < p.x + p.w && py + 22 >= p.y && py + 22 <= p.y + 18) {
+        if (p.kind === 'trap') {
+          mgHitTrap = true;
+          mgTimeBar -= 16;
+          vy = -340;
+          playBeep(140, 'sawtooth', 0.16);
+        } else {
+          vy = p.kind === 'spring' ? -640 : -450;
+          mgScore += p.kind === 'spring' ? 3 : 1;
+          mgTimeBar = Math.min(100, mgTimeBar + (p.kind === 'spring' ? 7 : 2.8));
+          playBeep(p.kind === 'spring' ? 780 : 480, 'triangle', 0.07);
+        }
+      }
+    });
+
+    // 相機向上捲動
+    if (py < H * 0.42) {
+      const shift = H * 0.42 - py;
+      py = H * 0.42;
+      plats.forEach(p => p.y += shift);
+      candies.forEach(c => c.y += shift);
+      if (shift > 3) mgScore += 1;
+    }
+
+    // 補充新平台與棒棒糖
+    for (let i = plats.length - 1; i >= 0; i--) {
+      if (plats[i].y > H + 18) {
+        plats.splice(i, 1);
+        const topY = Math.min(...plats.map(p => p.y));
+        const r = Math.random();
+        const trapChance = Math.min(0.22, 0.05 + eff * 0.008);
+        const kind = r < trapChance ? 'trap' : (r < trapChance + 0.16 ? 'spring' : 'norm');
+        const pw = Math.max(46, 68 - eff * 0.9);
+        const nx = 12 + Math.random() * (W - pw - 24);
+        const ny = topY - (44 + Math.random() * 14);
+        const moving = Math.random() < Math.min(0.45, 0.12 + eff * 0.015);
+        plats.push({ x: nx, y: ny, w: pw, kind, dx: moving ? (Math.random() < 0.5 ? 1 : -1) * (48 + eff * 4) : 0 });
+        if (Math.random() < 0.38 && kind !== 'trap') {
+          candies.push({ x: nx + pw / 2, y: ny - 22 });
+        }
+      }
+    }
+
+    // 摔落底部復活扣時間
+    if (py > H + 26) {
+      mgTimeBar -= 22;
+      py = H * 0.45;
+      vy = -480;
+      playBeep(120, 'sawtooth', 0.2);
+    }
+
+    // 繪製筆記本背景
+    mgCtx.fillStyle = '#fdfbf7';
+    mgCtx.fillRect(0, 0, W, H);
+    mgCtx.strokeStyle = '#e5e0d4';
+    mgCtx.lineWidth = 1;
+    for (let y = 20; y < H; y += 24) {
+      mgCtx.beginPath(); mgCtx.moveTo(0, y); mgCtx.lineTo(W, y); mgCtx.stroke();
+    }
+
+    // 繪製平台
+    plats.forEach(p => {
+      mgCtx.fillStyle = p.kind === 'spring' ? '#52e352' : (p.kind === 'trap' ? '#ff4d4f' : '#ffea00');
+      mgCtx.strokeStyle = '#111';
+      mgCtx.lineWidth = 2.5;
+      mgCtx.fillRect(p.x, p.y, p.w, 12);
+      mgCtx.strokeRect(p.x, p.y, p.w, 12);
+      if (p.kind === 'spring') {
+        mgCtx.font = '12px sans-serif'; mgCtx.textAlign = 'center';
+        mgCtx.fillText('🌀', p.x + p.w / 2, p.y - 2);
+      } else if (p.kind === 'trap') {
+        mgCtx.font = '12px sans-serif'; mgCtx.textAlign = 'center';
+        mgCtx.fillText('⏰', p.x + p.w / 2, p.y - 2);
+      }
+    });
+
+    // 繪製與吃棒棒糖
+    mgCtx.font = '22px sans-serif'; mgCtx.textAlign = 'center';
+    for (let i = candies.length - 1; i >= 0; i--) {
+      const c = candies[i];
+      mgCtx.fillText('🍭', c.x, c.y + 8);
+      if (Math.hypot(c.x - px, c.y - py) < 30) {
+        mgScore += 4;
+        mgTimeBar = Math.min(100, mgTimeBar + 12);
+        playBeep(820, 'sine', 0.08);
+        candies.splice(i, 1);
+      } else if (c.y > H + 20) candies.splice(i, 1);
+    }
+
+    // 繪製跳躍鼠鼠
+    const img = spriteImgCache[vy < 0 ? 4 : 9];
+    if (img && img.complete) mgCtx.drawImage(img, px - 24, py - 24, 48, 48);
+    mgCtx.strokeStyle = '#111'; mgCtx.lineWidth = 2;
+    mgCtx.strokeRect(px - 24, py - 24, 48, 48);
+
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
+// 7. 倉鼠彈珠敲磚塊
+function runBrickEndless() {
+  document.getElementById('games-modal-title').textContent = '🧱 倉鼠彈珠敲磚塊';
+  mgMeta = { title: '倉鼠彈珠敲磚塊', san: 16, sugar: 4, dark: -18, exp: 16 };
+  const W = mgCanvas.width, H = mgCanvas.height;
+  let padX = W / 2, padW = 86;
+  let bx = W / 2, by = H - 56, bvx = 145, bvy = -215;
+  let bricks = [];
+
+  function spawnBricks() {
+    bricks = [];
+    const cols = 6, rows = 4, gap = 5;
+    const bw = (W - 20 - gap * (cols - 1)) / cols;
+    const colors = ['#ff77cc', '#ffea00', '#00d0ff', '#52e352'];
+    const labels = ['焦慮', '早八', '加班', '水逆'];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        bricks.push({ x: 10 + c * (bw + gap), y: 24 + r * 26, w: bw, h: 20, color: colors[r], label: labels[r], alive: true });
+      }
+    }
+  }
+  spawnBricks();
+
+  const movePad = (cx) => {
+    const r = mgCanvas.getBoundingClientRect();
+    padX = Math.max(padW / 2 + 4, Math.min(W - padW / 2 - 4, (cx - r.left) * (W / r.width)));
+  };
+  mgCanvas.onpointerdown = e => movePad(e.clientX);
+  mgCanvas.onpointermove = e => movePad(e.clientX);
+
+  const loop = (now) => {
+    if (activeMG !== 'brick') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+
+    const eff = mgElapsed * DIFF_SCALE;
+    const spdMult = 1 + eff * 0.035;
+    padW = Math.max(58, 86 - eff * 1.1);
+
+    bx += bvx * spdMult * dt;
+    by += bvy * spdMult * dt;
+    if (bx < 14) { bx = 14; bvx = Math.abs(bvx); playBeep(340, 'triangle', 0.04); }
+    if (bx > W - 14) { bx = W - 14; bvx = -Math.abs(bvx); playBeep(340, 'triangle', 0.04); }
+    if (by < 14) { by = 14; bvy = Math.abs(bvy); playBeep(340, 'triangle', 0.04); }
+
+    // 撞擊木板
+    if (bvy > 0 && by + 14 >= H - 28 && by - 14 <= H - 14 && bx >= padX - padW / 2 - 8 && bx <= padX + padW / 2 + 8) {
+      bvy = -Math.abs(bvy);
+      bvx = ((bx - padX) / (padW / 2)) * 210;
+      playBeep(520, 'square', 0.06);
+    }
+
+    // 撞擊磚塊
+    let aliveCount = 0;
+    for (const br of bricks) {
+      if (!br.alive) continue;
+      aliveCount++;
+      if (bx + 12 > br.x && bx - 12 < br.x + br.w && by + 12 > br.y && by - 12 < br.y + br.h) {
+        br.alive = false;
+        aliveCount--;
+        bvy *= -1;
+        mgScore += 2;
+        mgTimeBar = Math.min(100, mgTimeBar + 6.5);
+        playBeep(700 + Math.random() * 140, 'triangle', 0.07);
+        break;
+      }
+    }
+    if (aliveCount === 0) {
+      mgScore += 10;
+      mgTimeBar = Math.min(100, mgTimeBar + 20);
+      playBeep(920, 'sine', 0.15);
+      spawnBricks();
+    }
+
+    // 漏球扣時間重生
+    if (by > H + 16) {
+      mgTimeBar -= 20;
+      bx = padX; by = H - 56; bvx = (Math.random() < 0.5 ? 1 : -1) * 145; bvy = -215;
+      playBeep(130, 'sawtooth', 0.18);
+    }
+
+    mgCtx.fillStyle = '#fdfbf7';
+    mgCtx.fillRect(0, 0, W, H);
+    bricks.forEach(br => {
+      if (!br.alive) return;
+      mgCtx.fillStyle = br.color;
+      mgCtx.strokeStyle = '#111';
+      mgCtx.lineWidth = 2;
+      mgCtx.fillRect(br.x, br.y, br.w, br.h);
+      mgCtx.strokeRect(br.x, br.y, br.w, br.h);
+      mgCtx.fillStyle = '#111';
+      mgCtx.font = 'bold 10px sans-serif';
+      mgCtx.textAlign = 'center';
+      mgCtx.fillText(br.label, br.x + br.w / 2, br.y + 14);
+    });
+
+    // 木板
+    mgCtx.fillStyle = '#111';
+    mgCtx.fillRect(padX - padW / 2, H - 26, padW, 12);
+    mgCtx.fillStyle = '#ffea00';
+    mgCtx.fillRect(padX - padW / 2 + 2, H - 24, padW - 4, 8);
+
+    // 翻滾鼠球
+    const ballImg = spriteImgCache[13];
+    mgCtx.save();
+    mgCtx.translate(bx, by);
+    mgCtx.rotate(mgElapsed * 6);
+    mgCtx.beginPath(); mgCtx.arc(0, 0, 14, 0, Math.PI * 2); mgCtx.clip();
+    if (ballImg && ballImg.complete) mgCtx.drawImage(ballImg, -14, -14, 28, 28);
+    mgCtx.restore();
+    mgCtx.strokeStyle = '#111'; mgCtx.lineWidth = 2.5;
+    mgCtx.beginPath(); mgCtx.arc(bx, by, 14, 0, Math.PI * 2); mgCtx.stroke();
+
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
+// 8. 逃離早八鬧鐘跑酷
+function runRunnerEndless() {
+  document.getElementById('games-modal-title').textContent = '🏃 逃離早八鬧鐘跑酷';
+  mgMeta = { title: '逃離早八鬧鐘跑酷', san: 15, sugar: -4, dark: -14, exp: 3 };
+  const W = mgCanvas.width, H = mgCanvas.height;
+  const groundY = H - 44;
+  let py = groundY, vy = 0, jumps = 0;
+  let obs = [], pickups = [], obsAcc = 0, pickAcc = 0;
+
+  const doJump = () => {
+    if (jumps < 2) {
+      vy = jumps === 0 ? -430 : -360;
+      jumps++;
+      playBeep(jumps === 1 ? 520 : 720, 'triangle', 0.08);
+    }
+  };
+  mgCanvas.onpointerdown = () => doJump();
+  mgKeyDownHandler = e => { if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); doJump(); } };
+  window.addEventListener('keydown', mgKeyDownHandler);
+
+  const loop = (now) => {
+    if (activeMG !== 'runner') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+
+    const eff = mgElapsed * DIFF_SCALE;
+    const spd = 195 + eff * 12;
+
+    vy += 1180 * dt;
+    py += vy * dt;
+    if (py >= groundY) { py = groundY; vy = 0; jumps = 0; }
+
+    obsAcc += dt;
+    if (obsAcc >= Math.max(0.75, 1.55 - eff * 0.03)) {
+      obsAcc = 0;
+      obs.push({ x: W + 24, y: groundY, kind: Math.random() < 0.6 ? '⏰' : '📚', passed: false });
+    }
+    pickAcc += dt;
+    if (pickAcc >= 1.15) {
+      pickAcc = 0;
+      pickups.push({ x: W + 24, y: groundY - (Math.random() < 0.5 ? 24 : 78), icon: Math.random() < 0.5 ? '☕' : '🌻' });
+    }
+
+    mgCtx.fillStyle = '#fffce8';
+    mgCtx.fillRect(0, 0, W, H);
+    // 地面
+    mgCtx.strokeStyle = '#111'; mgCtx.lineWidth = 3;
+    mgCtx.beginPath(); mgCtx.moveTo(0, groundY + 22); mgCtx.lineTo(W, groundY + 22); mgCtx.stroke();
+
+    // 障礙物
+    mgCtx.font = '28px sans-serif'; mgCtx.textAlign = 'center';
+    for (let i = obs.length - 1; i >= 0; i--) {
+      const o = obs[i];
+      o.x -= spd * dt;
+      mgCtx.fillText(o.kind, o.x, o.y + 16);
+      if (!o.passed && o.x < 54) {
+        o.passed = true;
+        mgScore += 2;
+        mgTimeBar = Math.min(100, mgTimeBar + 4);
+      }
+      if (Math.abs(o.x - 66) < 24 && Math.abs(o.y - py) < 26) {
+        mgHitTrap = true;
+        mgTimeBar -= 20;
+        playBeep(130, 'sawtooth', 0.18);
+        obs.splice(i, 1);
+      } else if (o.x < -30) obs.splice(i, 1);
+    }
+
+    // 補給品
+    mgCtx.font = '24px sans-serif';
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const p = pickups[i];
+      p.x -= spd * dt;
+      mgCtx.fillText(p.icon, p.x, p.y + 8);
+      if (Math.hypot(p.x - 66, p.y - py) < 32) {
+        mgScore += 3;
+        mgTimeBar = Math.min(100, mgTimeBar + 11);
+        playBeep(760, 'sine', 0.07);
+        pickups.splice(i, 1);
+      } else if (p.x < -30) pickups.splice(i, 1);
+    }
+
+    // 奔跑鼠鼠
+    const img = spriteImgCache[jumps > 0 ? 4 : 3];
+    if (img && img.complete) mgCtx.drawImage(img, 42, py - 26, 48, 48);
+    mgCtx.strokeStyle = '#111'; mgCtx.lineWidth = 2;
+    mgCtx.strokeRect(42, py - 26, 48, 48);
+
+    mgCtx.fillStyle = '#333'; mgCtx.font = 'bold 11px sans-serif'; mgCtx.textAlign = 'center';
+    mgCtx.fillText('👆 點擊畫面跳躍（支援二段跳）閃避早八鬧鐘！', W / 2, H - 8);
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
+// 9. 急診電擊心電圖
+function runEcgEndless() {
+  document.getElementById('games-modal-title').textContent = '⚡ 急診電擊心電圖';
+  mgMeta = { title: '急診電擊心電圖', san: 24, sugar: 0, dark: -26, exp: 27 };
+  const W = mgCanvas.width, H = mgCanvas.height;
+  let cursor = 0, zoneX = W * 0.62, zoneW = 58, flash = 0, flashGood = true;
+  let trail = [];
+
+  const shock = () => {
+    if (Math.abs(cursor - zoneX) <= zoneW / 2 + 6) {
+      mgScore += 4;
+      mgTimeBar = Math.min(100, mgTimeBar + 14);
+      flash = 0.25; flashGood = true;
+      zoneX = 55 + Math.random() * (W - 110);
+      playBeep(880, 'sine', 0.1);
+    } else {
+      mgHitTrap = true;
+      mgTimeBar -= 14;
+      flash = 0.25; flashGood = false;
+      playBeep(120, 'sawtooth', 0.18);
+    }
+  };
+  mgCanvas.onpointerdown = () => shock();
+  mgKeyDownHandler = e => { if (e.code === 'Space') { e.preventDefault(); shock(); } };
+  window.addEventListener('keydown', mgKeyDownHandler);
+
+  const loop = (now) => {
+    if (activeMG !== 'ecg') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+
+    const eff = mgElapsed * DIFF_SCALE;
+    zoneW = Math.max(26, 58 - eff * 1.2);
+    const spd = 160 + eff * 13;
+    cursor += spd * dt;
+    if (cursor > W) { cursor = 0; trail = []; }
+    if (flash > 0) flash -= dt;
+
+    const midY = H * 0.56;
+    const dist = Math.abs(cursor - zoneX);
+    let waveY = midY + (Math.random() - 0.5) * 4;
+    if (dist < 16) waveY = midY - Math.sin((1 - dist / 16) * Math.PI) * 52;
+    else if (dist < 24) waveY = midY + 18;
+    trail.push({ x: cursor, y: waveY });
+    if (trail.length > 90) trail.shift();
+
+    mgCtx.fillStyle = flash > 0 ? (flashGood ? '#103824' : '#4a1016') : '#0b1814';
+    mgCtx.fillRect(0, 0, W, H);
+
+    // 綠色醫療網格
+    mgCtx.strokeStyle = 'rgba(82, 227, 82, 0.16)'; mgCtx.lineWidth = 1;
+    for (let x = 0; x < W; x += 22) { mgCtx.beginPath(); mgCtx.moveTo(x, 0); mgCtx.lineTo(x, H); mgCtx.stroke(); }
+    for (let y = 0; y < H; y += 22) { mgCtx.beginPath(); mgCtx.moveTo(0, y); mgCtx.lineTo(W, y); mgCtx.stroke(); }
+
+    // 紅心電擊區
+    mgCtx.fillStyle = 'rgba(255, 42, 42, 0.28)';
+    mgCtx.fillRect(zoneX - zoneW / 2, 74, zoneW, H - 104);
+    mgCtx.strokeStyle = '#ff4d4f'; mgCtx.lineWidth = 2;
+    mgCtx.strokeRect(zoneX - zoneW / 2, 74, zoneW, H - 104);
+    mgCtx.font = '20px sans-serif'; mgCtx.textAlign = 'center';
+    mgCtx.fillText('❤️', zoneX, 98);
+
+    // 心電圖波形
+    mgCtx.strokeStyle = '#52ff7a'; mgCtx.lineWidth = 3;
+    mgCtx.beginPath();
+    trail.forEach((p, idx) => { if (idx === 0) mgCtx.moveTo(p.x, p.y); else mgCtx.lineTo(p.x, p.y); });
+    mgCtx.stroke();
+    mgCtx.fillStyle = '#fff';
+    mgCtx.beginPath(); mgCtx.arc(cursor, waveY, 5, 0, Math.PI * 2); mgCtx.fill();
+
+    // 上方吸氧鼠鼠
+    const img = spriteImgCache[flash > 0 && !flashGood ? 8 : 27];
+    if (img && img.complete) mgCtx.drawImage(img, W / 2 - 28, 10, 56, 56);
+    mgCtx.strokeStyle = '#52ff7a'; mgCtx.lineWidth = 2; mgCtx.strokeRect(W / 2 - 28, 10, 56, 56);
+
+    mgCtx.fillStyle = '#9ef0b5'; mgCtx.font = 'bold 11px sans-serif'; mgCtx.textAlign = 'center';
+    mgCtx.fillText('⚡ 光點進入紅框瞬間點擊畫面電擊續命！', W / 2, H - 10);
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
+// 10. 暴走切糖果忍者
+function runSliceEndless() {
+  document.getElementById('games-modal-title').textContent = '🍉 暴走切糖果忍者';
+  mgMeta = { title: '暴走切糖果忍者', san: 14, sugar: 20, dark: -10, exp: 13 };
+  const W = mgCanvas.width, H = mgCanvas.height;
+  let objs = [], slash = [], spawnAcc = 0, slicing = false;
+  const foods = ['🍭', '🍩', '🧋', '🍡', '🍓'];
+
+  const addPt = (cx, cy) => {
+    const r = mgCanvas.getBoundingClientRect();
+    const x = (cx - r.left) * (W / r.width), y = (cy - r.top) * (H / r.height);
+    slash.push({ x, y, t: 0.18 });
+    for (let i = objs.length - 1; i >= 0; i--) {
+      const o = objs[i];
+      if (Math.hypot(o.x - x, o.y - y) < 30) {
+        if (o.bomb) {
+          mgHitTrap = true;
+          mgTimeBar -= 22;
+          playBeep(110, 'sawtooth', 0.22);
+        } else {
+          mgScore += 2;
+          mgTimeBar = Math.min(100, mgTimeBar + 6.5);
+          playBeep(660 + Math.random() * 200, 'triangle', 0.06);
+        }
+        objs.splice(i, 1);
+      }
+    }
+  };
+  mgCanvas.onpointerdown = e => { slicing = true; addPt(e.clientX, e.clientY); };
+  mgCanvas.onpointermove = e => { if (slicing || e.pointerType === 'touch') addPt(e.clientX, e.clientY); };
+  mgCanvas.onpointerup = () => { slicing = false; };
+
+  const loop = (now) => {
+    if (activeMG !== 'slice') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+
+    const eff = mgElapsed * DIFF_SCALE;
+    spawnAcc += dt;
+    if (spawnAcc >= Math.max(0.32, 0.78 - eff * 0.015)) {
+      spawnAcc = 0;
+      const bomb = Math.random() < Math.min(0.32, 0.14 + eff * 0.008);
+      objs.push({
+        x: 35 + Math.random() * (W - 70),
+        y: H + 18,
+        vx: (Math.random() - 0.5) * 140,
+        vy: -(370 + Math.random() * 110 + eff * 5),
+        bomb,
+        icon: bomb ? '⏰' : foods[Math.floor(Math.random() * foods.length)]
+      });
+    }
+
+    mgCtx.fillStyle = '#fff5f8';
+    mgCtx.fillRect(0, 0, W, H);
+
+    // 浮空物件
+    mgCtx.font = '30px sans-serif'; mgCtx.textAlign = 'center';
+    for (let i = objs.length - 1; i >= 0; i--) {
+      const o = objs[i];
+      o.vy += 520 * dt;
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      mgCtx.fillText(o.icon, o.x, o.y + 10);
+      if (o.y > H + 40) objs.splice(i, 1);
+    }
+
+    // 刀光軌跡
+    for (let i = slash.length - 1; i >= 0; i--) {
+      slash[i].t -= dt;
+      if (slash[i].t <= 0) slash.splice(i, 1);
+    }
+    if (slash.length > 1) {
+      mgCtx.strokeStyle = '#ff2a85'; mgCtx.lineWidth = 5; mgCtx.lineCap = 'round';
+      mgCtx.beginPath();
+      slash.forEach((p, idx) => { if (idx === 0) mgCtx.moveTo(p.x, p.y); else mgCtx.lineTo(p.x, p.y); });
+      mgCtx.stroke();
+    }
+
+    mgCtx.fillStyle = '#555'; mgCtx.font = 'bold 11px sans-serif'; mgCtx.textAlign = 'center';
+    mgCtx.fillText('🔪 滑動手指切開甜食！躲開紅色鬧鐘炸彈', W / 2, H - 10);
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
+// 11. 瓜子大砲打幽靈
+function runShooterEndless() {
+  document.getElementById('games-modal-title').textContent = '🎯 瓜子大砲打幽靈';
+  mgMeta = { title: '瓜子大砲打幽靈', san: 20, sugar: 0, dark: -32, exp: 11 };
+  const W = mgCanvas.width, H = mgCanvas.height;
+  let px = W / 2, bullets = [], enemies = [], fireAcc = 0, spawnAcc = 0;
+
+  const move = (cx) => {
+    const r = mgCanvas.getBoundingClientRect();
+    px = Math.max(26, Math.min(W - 26, (cx - r.left) * (W / r.width)));
+  };
+  mgCanvas.onpointerdown = e => move(e.clientX);
+  mgCanvas.onpointermove = e => move(e.clientX);
+
+  const loop = (now) => {
+    if (activeMG !== 'shooter') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+
+    const eff = mgElapsed * DIFF_SCALE;
+    fireAcc += dt;
+    if (fireAcc >= 0.22) {
+      fireAcc = 0;
+      bullets.push({ x: px, y: H - 50 });
+      playBeep(700, 'square', 0.03, 0.04);
+    }
+    spawnAcc += dt;
+    if (spawnAcc >= Math.max(0.34, 0.9 - eff * 0.02)) {
+      spawnAcc = 0;
+      enemies.push({
+        x: 28 + Math.random() * (W - 56),
+        y: -20,
+        vy: 75 + eff * 6 + Math.random() * 30,
+        exp: Math.random() < 0.55 ? 5 : 11
+      });
+    }
+
+    mgCtx.fillStyle = '#14141e';
+    mgCtx.fillRect(0, 0, W, H);
+
+    // 子彈
+    mgCtx.font = '16px sans-serif'; mgCtx.textAlign = 'center';
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.y -= 420 * dt;
+      mgCtx.fillText('🌻', b.x, b.y);
+      if (b.y < -16) bullets.splice(i, 1);
+    }
+
+    // 幽靈敵人
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      e.y += e.vy * dt;
+      const eImg = spriteImgCache[e.exp];
+      if (eImg && eImg.complete) mgCtx.drawImage(eImg, e.x - 20, e.y - 20, 40, 40);
+      mgCtx.strokeStyle = '#ff4d4f'; mgCtx.lineWidth = 2;
+      mgCtx.strokeRect(e.x - 20, e.y - 20, 40, 40);
+
+      let hit = false;
+      for (let j = bullets.length - 1; j >= 0; j--) {
+        if (Math.hypot(bullets[j].x - e.x, bullets[j].y - e.y) < 24) {
+          bullets.splice(j, 1);
+          hit = true;
+          mgScore += 2;
+          mgTimeBar = Math.min(100, mgTimeBar + 6);
+          playBeep(560, 'triangle', 0.06);
+          break;
+        }
+      }
+      if (hit) { enemies.splice(i, 1); continue; }
+      if (e.y > H - 36) {
+        mgHitTrap = true;
+        mgTimeBar -= 18;
+        playBeep(120, 'sawtooth', 0.18);
+        enemies.splice(i, 1);
+      }
+    }
+
+    // 底部大砲鼠鼠
+    const pImg = spriteImgCache[14];
+    if (pImg && pImg.complete) mgCtx.drawImage(pImg, px - 22, H - 48, 44, 44);
+    mgCtx.strokeStyle = '#ffea00'; mgCtx.lineWidth = 2.5;
+    mgCtx.strokeRect(px - 22, H - 48, 44, 44);
+
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
+// 12. 精神分裂記憶翻牌
+function runMemoryEndless() {
+  document.getElementById('games-modal-title').textContent = '🧠 精神分裂記憶翻牌';
+  mgMeta = { title: '精神分裂記憶翻牌', san: 22, sugar: 0, dark: -20, exp: 41 };
+  mgDomLayer.classList.add('active');
+  mgDomLayer.style.background = '#fdfbf7';
+  let round = 1, firstCard = null, lock = false, matched = 0, totalPairs = 3;
+
+  function buildBoard() {
+    firstCard = null; lock = false; matched = 0;
+    totalPairs = round === 1 ? 3 : (round === 2 ? 4 : 6);
+    const cols = totalPairs === 3 ? 3 : 4;
+    const pool = [];
+    while (pool.length < totalPairs) {
+      const id = Math.floor(Math.random() * EXPRESSIONS.length);
+      if (!pool.includes(id)) pool.push(id);
+    }
+    const deck = [...pool, ...pool].sort(() => Math.random() - 0.5);
+
+    mgDomLayer.innerHTML = `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:8px;">
+        <div style="font-weight:900;font-size:13px;color:#111;">第 ${round} 盤｜找出所有成對的崩壞表情！</div>
+        <div id="mem-grid" style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:7px;width:100%;max-width:300px;"></div>
+      </div>
+    `;
+    const grid = document.getElementById('mem-grid');
+    deck.forEach((expId) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'aspect-ratio:1/1;border:2.5px solid #111;border-radius:10px;background:#ffea00;box-shadow:2px 2px 0 #111;cursor:pointer;padding:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px;font-weight:900;';
+      btn.textContent = '?';
+      btn.dataset.exp = expId;
+      btn.dataset.open = '0';
+      btn.addEventListener('click', () => {
+        if (activeMG !== 'memory' || lock || btn.dataset.open === '1') return;
+        btn.dataset.open = '1';
+        btn.style.background = '#fff';
+        btn.innerHTML = `<img src="${SPRITE_URLS[expId]}" style="width:100%;height:100%;object-fit:contain;object-position:center bottom;">`;
+        playBeep(520, 'triangle', 0.06);
+
+        if (!firstCard) {
+          firstCard = btn;
+        } else {
+          if (firstCard.dataset.exp === btn.dataset.exp) {
+            firstCard.style.borderColor = '#2b8a3e';
+            btn.style.borderColor = '#2b8a3e';
+            firstCard = null;
+            matched++;
+            mgScore += 4;
+            mgTimeBar = Math.min(100, mgTimeBar + 13);
+            playBeep(820, 'sine', 0.1);
+            if (matched >= totalPairs) {
+              mgScore += 8;
+              mgTimeBar = Math.min(100, mgTimeBar + 18);
+              round++;
+              setTimeout(() => { if (activeMG === 'memory') buildBoard(); }, 420);
+            }
+          } else {
+            lock = true;
+            mgTimeBar -= 6;
+            playBeep(180, 'sawtooth', 0.1);
+            const prev = firstCard;
+            firstCard = null;
+            setTimeout(() => {
+              if (activeMG !== 'memory') return;
+              [prev, btn].forEach(c => { c.dataset.open = '0'; c.style.background = '#ffea00'; c.textContent = '?'; });
+              lock = false;
+            }, 460);
+          }
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  buildBoard();
+  const loop = (now) => {
+    if (activeMG !== 'memory') return;
+    const dt = Math.min(0.05, (now - mgLastTs) / 1000);
+    mgLastTs = now;
+    if (!tickTimeBar(dt)) return;
+    mgRaf = requestAnimationFrame(loop);
+  };
+  mgRaf = requestAnimationFrame(loop);
+}
+
 // ================= 11. 型錄、存錢筒、日記、圖鑑 =================
 let currentCatalogTab = 'cage';
 function renderCatalog() {
@@ -2673,6 +3568,9 @@ async function toggleFullscreen() {
     try {
       await req.call(document.documentElement);
       document.body.classList.add('pseudo-fullscreen');
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('portrait-primary').catch(() => screen.orientation.lock('portrait').catch(() => {}));
+      }
       updateFullscreenButton();
       return;
     } catch (e) {}
