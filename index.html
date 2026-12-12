@@ -1049,6 +1049,106 @@
     gap: 6px;
   }
   #reset-confirm-bar.active { display: flex; }
+
+  /* 拍貼截圖分享彈窗 */
+  #photo-preview-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #1a1a22;
+    border: 3px solid var(--ink-black);
+    border-radius: 14px;
+    padding: 6px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  #photo-canvas {
+    width: 100%;
+    max-width: 245px;
+    height: auto;
+    aspect-ratio: 720 / 760;
+    border-radius: 10px;
+    border: 2px solid #111;
+    background: #fdfbf7;
+    display: block;
+  }
+  .photo-actions-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .photo-actions-row .buy-btn {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 12.5px;
+  }
+  .photo-exp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .photo-exp-btn {
+    border: 2.5px solid #111;
+    border-radius: 10px;
+    background: #fff;
+    padding: 3px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .photo-exp-btn.active {
+    background: #ffea00;
+    box-shadow: 2px 2px 0 #111;
+    border-color: #d9480f;
+  }
+  .photo-exp-btn img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .photo-exp-btn span {
+    font-size: 9.5px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.1;
+    color: #111;
+  }
+  .photo-slot-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    margin: 6px 0 4px;
+    color: #111;
+  }
+  .photo-chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .photo-chip {
+    border: 2px solid #111;
+    border-radius: 10px;
+    background: #fff;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .photo-chip.active {
+    background: #ffea00;
+    box-shadow: 2px 2px 0 #111;
+  }
+  .photo-chip img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
 </style>
 </head>
 <body>
@@ -1071,6 +1171,7 @@
       <div id="clock-badge" class="pill-badge pill-clock">☀️摸魚</div>
     </div>
     <div class="util-right">
+      <button id="btn-photo" class="mini-btn" style="background:#ffe066;" type="button" title="截圖分享 (P)">📸</button>
       <button id="btn-sound" class="mini-btn btn-white" type="button" title="音效 (M)">🔊</button>
       <button id="btn-fullscreen" class="mini-btn btn-cyan" type="button" title="全螢幕 (F)">
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
@@ -1407,6 +1508,27 @@
   </div>
 
   <!-- ==================== 8. 深夜都市傳說恐怖結局 ==================== -->
+    <!-- ==================== 8. 📸 拍貼截圖分享彈窗 ==================== -->
+  <div id="photo-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div class="modal-title">📸 鼠鼠拍貼截圖室</div>
+      <button id="btn-close-photo" class="mini-btn" type="button">✖關閉</button>
+    </div>
+    <div id="photo-preview-wrap">
+      <canvas id="photo-canvas" width="720" height="760"></canvas>
+    </div>
+    <div class="photo-actions-row">
+      <button id="btn-photo-download" class="buy-btn" type="button">💾 下載PNG</button>
+      <button id="btn-photo-share" class="buy-btn owned" type="button">📤 分享圖片</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn photo-tab active" type="button" data-ptab="exp">😀 表情</button>
+      <button class="tab-btn photo-tab" type="button" data-ptab="acc">🎀 服飾</button>
+      <button class="tab-btn photo-tab" type="button" data-ptab="paper">📄 背景</button>
+    </div>
+    <div id="photo-selector" class="modal-body"></div>
+  </div>
+
   <div id="ending-modal" class="modal" role="dialog" aria-modal="true">
     <img id="ending-img" alt="恐怖結局">
     <div id="ending-title">【深夜都市傳說結局】</div>
@@ -1945,7 +2067,7 @@ function moveVacuumTo(tx, ty) {
   el.style.bottom = ny + '%';
   el.style.zIndex = Math.max(8, Math.round(58 - ny));
   const img = el.querySelector('img');
-  if (img) img.style.transform = facingLeft ? 'scaleX(-1)' : 'scaleX(1)';
+  if (img) img.style.transform = facingLeft ? 'scaleX(1)' : 'scaleX(-1)';
 }
 setInterval(() => {
   if (!state.hasVac || state.gameOver) return;
@@ -3735,6 +3857,346 @@ function openDex() {
   document.getElementById('dex-modal').classList.add('active');
 }
 
+// ================= 11.5 📸 拍貼截圖與分享 =================
+const accImgCache = {};
+ACCESSORIES.forEach(a => { const im = new Image(); im.src = a.img; accImgCache[a.id] = im; });
+
+let photoTab = 'exp';
+let photoState = { exp: 9, paper: 'paper-lined', acc: { hat: '', face: '', neck: '' } };
+
+function openPhotoModal() {
+  photoState = {
+    exp: state.currentExp,
+    paper: state.activePaper || 'paper-lined',
+    acc: { hat: state.equippedAcc.hat || '', face: state.equippedAcc.face || '', neck: state.equippedAcc.neck || '' }
+  };
+  photoTab = 'exp';
+  document.querySelectorAll('.photo-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === 'exp'));
+  renderPhotoSelector();
+  drawPhotoCanvas();
+  document.getElementById('photo-modal').classList.add('active');
+  playBeep(620, 'triangle', 0.08);
+}
+
+function drawPaperBackground(ctx, paperId, W, H) {
+  ctx.save();
+  if (paperId === 'paper-grid') {
+    ctx.fillStyle = '#f9fcff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#d5e6f5'; ctx.lineWidth = 2;
+    for (let x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (paperId === 'paper-sticky') {
+    ctx.fillStyle = '#fff59d'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(210,170,40,0.32)'; ctx.lineWidth = 2;
+    for (let y = 36; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (paperId === 'paper-pink') {
+    ctx.fillStyle = '#ffe6f0'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,105,165,0.34)';
+    for (let x = 16; x < W; x += 32) for (let y = 16; y < H; y += 32) { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+  } else if (paperId === 'paper-mint') {
+    ctx.fillStyle = '#e4f7ea'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(46,160,90,0.24)'; ctx.lineWidth = 2;
+    for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (paperId === 'paper-kraft') {
+    ctx.fillStyle = '#e9d8b5'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(120,85,40,0.14)'; ctx.lineWidth = 2;
+    for (let y = 30; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (paperId === 'paper-tatami') {
+    ctx.fillStyle = '#dfd8a8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(130,120,60,0.12)';
+    for (let x = 0; x < W; x += 10) ctx.fillRect(x, 0, 3, H);
+    ctx.strokeStyle = 'rgba(90,85,40,0.25)'; ctx.lineWidth = 3;
+    for (let y = 60; y < H; y += 72) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (paperId === 'paper-sunset') {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#ffcad4'); g.addColorStop(0.55, '#ffe5b4'); g.addColorStop(1, '#fff5d6');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else if (paperId === 'paper-checker') {
+    ctx.fillStyle = '#f8f6f0'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    for (let r = 0; r < H / 36; r++) for (let c = 0; c < W / 36; c++) if ((r + c) % 2 === 0) ctx.fillRect(c * 36, r * 36, 36, 36);
+  } else if (paperId === 'paper-chalk') {
+    ctx.fillStyle = '#203329'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    for (let x = 14; x < W; x += 28) for (let y = 14; y < H; y += 28) ctx.fillRect(x, y, 2, 2);
+  } else if (paperId === 'paper-blueprint') {
+    ctx.fillStyle = '#16488a'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 2;
+    for (let x = 0; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (paperId === 'paper-asylum') {
+    ctx.fillStyle = '#f2f2ee'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2;
+    for (let d = -H; d < W + H; d += 54) {
+      ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + H, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(d, H); ctx.lineTo(d + H, 0); ctx.stroke();
+    }
+  } else if (paperId === 'paper-starry') {
+    ctx.fillStyle = '#0e1630'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 95; i++) {
+      const sx = (i * 97) % W, sy = (i * 131) % H;
+      ctx.fillStyle = i % 3 === 0 ? '#fff6a9' : 'rgba(170,215,255,0.75)';
+      ctx.beginPath(); ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (paperId === 'paper-cyber') {
+    ctx.fillStyle = '#150e28'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(180,80,255,0.3)'; ctx.lineWidth = 2;
+    for (let y = 0; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(0,230,255,0.25)';
+    for (let x = 0; x < W; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  } else {
+    // paper-lined
+    ctx.fillStyle = '#fdfbf7'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#e6e2d8'; ctx.lineWidth = 2;
+    for (let y = 36; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,110,110,0.32)'; ctx.fillRect(52, 0, 4, H);
+  }
+  ctx.restore();
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawPhotoCanvas() {
+  const canvas = document.getElementById('photo-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const darkPaper = ['paper-chalk', 'paper-blueprint', 'paper-starry', 'paper-cyber'].includes(photoState.paper);
+
+  // 1. 背景紙張
+  drawPaperBackground(ctx, photoState.paper, W, H);
+
+  // 外框手繪邊線
+  ctx.strokeStyle = darkPaper ? '#ffffff' : '#111111';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+
+  // 頂部小標記
+  ctx.fillStyle = darkPaper ? 'rgba(255,255,255,0.85)' : 'rgba(17,17,17,0.72)';
+  ctx.font = '900 22px "Comic Sans MS", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('《鼠鼠的SAN值保衛戰》', W - 28, 46);
+
+  // 2. 預留超大上下左右留白，確保任何高帽、耳機、圍巾、大金鍊都絕對不會被切到！
+  const boxSize = 310;
+  const boxX = (W - boxSize) / 2;
+  const boxY = 235;
+  const scale = boxSize / 126;
+
+  // 倉鼠白底手繪框
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  drawRoundedRect(ctx, boxX, boxY, boxSize, boxSize, 32);
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const hImg = spriteImgCache[photoState.exp];
+  if (hImg && hImg.complete && hImg.naturalWidth > 0) {
+    const s = Math.min(boxSize / hImg.naturalWidth, boxSize / hImg.naturalHeight);
+    const dw = hImg.naturalWidth * s, dh = hImg.naturalHeight * s;
+    ctx.drawImage(hImg, boxX + (boxSize - dw) / 2, boxY + (boxSize - dh), dw, dh);
+  } else if (hImg) {
+    hImg.onload = () => drawPhotoCanvas();
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 7;
+  drawRoundedRect(ctx, boxX, boxY, boxSize, boxSize, 32);
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. 在框外無裁切疊加所有已選服飾（neck / face / hat）
+  ['neck', 'face', 'hat'].forEach(slot => {
+    const aid = photoState.acc[slot];
+    if (!aid) return;
+    const acc = ACCESSORIES.find(a => a.id === aid);
+    if (!acc) return;
+    const im = accImgCache[aid];
+    if (im && im.complete && im.naturalWidth > 0) {
+      const targetW = parseFloat(acc.width) * scale;
+      const targetH = targetW * (im.naturalHeight / im.naturalWidth);
+      const topPx = parseFloat(acc.top) * scale;
+      const ax = boxX + (boxSize - targetW) / 2;
+      const ay = boxY + topPx;
+      ctx.drawImage(im, ax, ay, targetW, targetH);
+    } else if (im) {
+      im.onload = () => drawPhotoCanvas();
+    }
+  });
+
+  // 4. 底部拍貼對話框（顯示表情名稱與台詞）
+  const expObj = EXPRESSIONS[photoState.exp] || EXPRESSIONS[9];
+  const cardX = 44, cardY = 602, cardW = W - 88, cardH = 118;
+  ctx.save();
+  ctx.fillStyle = '#111111';
+  drawRoundedRect(ctx, cardX + 7, cardY + 7, cardW, cardH, 20);
+  ctx.fill();
+  ctx.fillStyle = '#fffdf2';
+  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 20);
+  ctx.fill();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#d9480f';
+  ctx.font = '900 24px "Comic Sans MS", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`#${expObj.id + 1} ${expObj.name}`, W / 2, cardY + 42);
+
+  ctx.fillStyle = '#111111';
+  ctx.font = '700 21px "Comic Sans MS", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  const q = `「${expObj.quote}」`;
+  ctx.fillText(q.length > 24 ? q.slice(0, 23) + '…' : q, W / 2, cardY + 86);
+  ctx.restore();
+}
+
+function renderPhotoSelector() {
+  const box = document.getElementById('photo-selector');
+  box.innerHTML = '';
+
+  if (photoTab === 'exp') {
+    const grid = document.createElement('div');
+    grid.className = 'photo-exp-grid';
+    const unlockedSorted = [...state.unlocked].sort((a, b) => a - b);
+    unlockedSorted.forEach(id => {
+      const exp = EXPRESSIONS[id];
+      if (!exp) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'photo-exp-btn' + (photoState.exp === id ? ' active' : '');
+      btn.innerHTML = `<img src="${SPRITE_URLS[id]}" alt="${exp.name}"><span>#${id + 1} ${exp.name.slice(0, 4)}</span>`;
+      btn.addEventListener('click', () => {
+        photoState.exp = id;
+        playBeep(560, 'triangle', 0.05);
+        renderPhotoSelector();
+        drawPhotoCanvas();
+      });
+      grid.appendChild(btn);
+    });
+    box.appendChild(grid);
+  } else if (photoTab === 'acc') {
+    const slots = [
+      { key: 'hat', label: '🎩 頭飾' },
+      { key: 'face', label: '🕶️ 臉飾' },
+      { key: 'neck', label: '🧣 頸飾' }
+    ];
+    let anyOwned = false;
+    slots.forEach(s => {
+      const ownedInSlot = ACCESSORIES.filter(a => a.slot === s.key && state.ownedAcc.includes(a.id));
+      const title = document.createElement('div');
+      title.className = 'photo-slot-title';
+      title.textContent = `${s.label}（已擁有 ${ownedInSlot.length} 件）`;
+      box.appendChild(title);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'photo-chip-wrap';
+
+      const noneBtn = document.createElement('button');
+      noneBtn.type = 'button';
+      noneBtn.className = 'photo-chip' + (!photoState.acc[s.key] ? ' active' : '');
+      noneBtn.textContent = '無';
+      noneBtn.addEventListener('click', () => {
+        photoState.acc[s.key] = '';
+        playBeep(440, 'triangle', 0.05);
+        renderPhotoSelector();
+        drawPhotoCanvas();
+      });
+      wrap.appendChild(noneBtn);
+
+      ownedInSlot.forEach(a => {
+        anyOwned = true;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'photo-chip' + (photoState.acc[s.key] === a.id ? ' active' : '');
+        btn.innerHTML = `<img src="${a.img}" alt="${a.name}"><span>${a.name}</span>`;
+        btn.addEventListener('click', () => {
+          photoState.acc[s.key] = a.id;
+          playBeep(620, 'triangle', 0.05);
+          renderPhotoSelector();
+          drawPhotoCanvas();
+        });
+        wrap.appendChild(btn);
+      });
+      box.appendChild(wrap);
+    });
+    if (!anyOwned) {
+      const hint = document.createElement('div');
+      hint.style.cssText = 'margin-top:8px;font-size:11.5px;color:#666;font-weight:800;';
+      hint.textContent = '💡 去「🛒 型錄 → 🎨 紙張飾品」購買更多服飾就能在這裡自由搭配喔！';
+      box.appendChild(hint);
+    }
+  } else {
+    const ownedPapers = PAPERS.filter(p => state.ownedPapers.includes(p.id));
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-chip-wrap';
+    ownedPapers.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'photo-chip' + (photoState.paper === p.id ? ' active' : '');
+      btn.textContent = `📄 ${p.name}`;
+      btn.addEventListener('click', () => {
+        photoState.paper = p.id;
+        playBeep(580, 'triangle', 0.05);
+        renderPhotoSelector();
+        drawPhotoCanvas();
+      });
+      wrap.appendChild(btn);
+    });
+    box.appendChild(wrap);
+  }
+}
+
+function downloadPhoto() {
+  drawPhotoCanvas();
+  const canvas = document.getElementById('photo-canvas');
+  const expObj = EXPRESSIONS[photoState.exp] || EXPRESSIONS[9];
+  const link = document.createElement('a');
+  link.download = `hamster_san_${expObj.id + 1}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  playBeep(820, 'sine', 0.12);
+  showFloatText('💾 截圖已下載！', '#2b8a3e');
+}
+
+async function sharePhoto() {
+  drawPhotoCanvas();
+  const canvas = document.getElementById('photo-canvas');
+  const expObj = EXPRESSIONS[photoState.exp] || EXPRESSIONS[9];
+  const caption = `《鼠鼠的SAN值保衛戰》#${expObj.id + 1} ${expObj.name}：${expObj.quote}`;
+  try {
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const file = new File([blob], `hamster_san_${expObj.id + 1}.png`, { type: 'image/png' });
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({ title: '鼠鼠的SAN值保衛戰', text: caption, files: [file] });
+      playBeep(860, 'sine', 0.12);
+      showFloatText('📤 分享成功！', '#0099cc');
+      return;
+    }
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      playBeep(820, 'sine', 0.12);
+      showFloatText('📋 已複製截圖到剪貼簿，可直接貼上分享！', '#0099cc');
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  downloadPhoto();
+}
+
 // ================= 12. 全螢幕控制 =================
 const gameContainer = document.getElementById('game-container');
 function isNativeFullscreen() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement); }
@@ -4020,6 +4482,15 @@ document.getElementById('btn-dex').addEventListener('click', openDex);
 document.getElementById('btn-close-dex').addEventListener('click', () => document.getElementById('dex-modal').classList.remove('active'));
 
 document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+document.getElementById('btn-photo').addEventListener('click', openPhotoModal);
+document.getElementById('btn-close-photo').addEventListener('click', () => document.getElementById('photo-modal').classList.remove('active'));
+document.getElementById('btn-photo-download').addEventListener('click', downloadPhoto);
+document.getElementById('btn-photo-share').addEventListener('click', sharePhoto);
+document.querySelectorAll('.photo-tab').forEach(b => b.addEventListener('click', () => {
+  photoTab = b.dataset.ptab;
+  document.querySelectorAll('.photo-tab').forEach(x => x.classList.toggle('active', x === b));
+  renderPhotoSelector();
+}));
 document.getElementById('btn-sound').addEventListener('click', () => {
   soundEnabled = !soundEnabled;
   document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
@@ -4053,6 +4524,7 @@ document.addEventListener('keydown', (e) => {
     if (m.classList.contains('active')) m.classList.remove('active');
     else openDex();
   } else if (k === 'f') toggleFullscreen();
+  else if (k === 'p') openPhotoModal();
   else if (k === 'm') document.getElementById('btn-sound').click();
   else if (k === 'escape') {
     stopMiniGame();
